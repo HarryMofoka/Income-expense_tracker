@@ -9,10 +9,20 @@
 <body>
   <a href="#main-content" class="skip-link">Skip to transactions</a>
   <div id="sr-status" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
   <div class="container">
     <header class="app-header">
-      <h1>BudgetCheck</h1>
-      <p class="subtitle">Track income, expenses, and cash flow in ZAR</p>
+      <div>
+        <h1>BudgetCheck</h1>
+        <p class="subtitle">Track income, expenses, categories, and cash flow in ZAR</p>
+      </div>
+      <div class="account-bar" aria-label="Account controls">
+        <span id="user-badge" class="user-badge">Guest Workspace</span>
+        <button type="button" id="auth-open-btn" class="btn btn-ghost">Sign In / Register</button>
+        <button type="button" id="signout-btn" class="btn btn-ghost" hidden>Sign Out</button>
+        <button type="button" id="seed-demo-btn" class="btn btn-ghost">Load Sample</button>
+        <button type="button" id="export-csv-btn" class="btn btn-primary">Export CSV</button>
+      </div>
     </header>
 
     <section class="balance-container" aria-label="Balance Summary">
@@ -31,32 +41,99 @@
       </div>
     </section>
 
+    <section class="analytics-card" aria-label="Spending Breakdown">
+      <h2>Expense Breakdown by Category</h2>
+      <div id="category-chart" class="category-chart"></div>
+    </section>
+
     <main id="main-content" class="main-content">
       <section class="transaction-container" aria-label="Transaction History">
-        <h2>Transactions</h2>
+        <div class="section-header">
+          <h2>Transactions</h2>
+          <span id="tx-count" class="tx-count">0 items</span>
+        </div>
+
+        <div class="filter-bar" aria-label="Filter transactions">
+          <input type="search" id="filter-search" placeholder="Search description or category..." aria-label="Search transactions" />
+          <select id="filter-type" aria-label="Filter by type">
+            <option value="all">All Types</option>
+            <option value="income">Income</option>
+            <option value="expense">Expense</option>
+          </select>
+          <select id="filter-category" aria-label="Filter by category">
+            <option value="all">All Categories</option>
+          </select>
+          <input type="date" id="filter-from" aria-label="From date" />
+          <input type="date" id="filter-to" aria-label="To date" />
+        </div>
+
         <ul id="transaction-list"></ul>
       </section>
 
-      <section class="form-container" aria-label="Add Transaction">
-        <h2>Add Transaction</h2>
+      <section class="form-container" aria-label="Add or Edit Transaction">
+        <h2 id="form-heading">Add Transaction</h2>
         <form id="transaction-form" novalidate>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="tx-type">Type</label>
+              <select id="tx-type">
+                <option value="expense">Expense</option>
+                <option value="income">Income</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="tx-category">Category</label>
+              <select id="tx-category"></select>
+            </div>
+          </div>
+
           <div class="form-group">
             <label for="description">Description</label>
             <input type="text" id="description" placeholder="Enter description..." required maxlength="120" />
           </div>
 
-          <div class="form-group">
-            <label for="amount">Amount (ZAR)</label>
-            <input type="number" id="amount" step="0.01" placeholder="e.g. 250.00 or -49.95" required />
-            <small>Use positive for income or negative (-) for expense.</small>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="amount">Amount (ZAR)</label>
+              <input type="number" id="amount" step="0.01" min="0.01" placeholder="e.g. 250.00" required />
+            </div>
+            <div class="form-group">
+              <label for="tx-date">Date</label>
+              <input type="date" id="tx-date" required />
+            </div>
           </div>
 
           <p id="form-error" class="form-error" role="alert" hidden></p>
-          <button type="submit">Add Transaction</button>
+          <div class="form-actions">
+            <button type="submit" id="submit-btn">Add Transaction</button>
+            <button type="button" id="cancel-edit-btn" class="btn btn-ghost" hidden>Cancel Edit</button>
+          </div>
         </form>
       </section>
     </main>
   </div>
+
+  <dialog id="auth-dialog" class="modal" aria-labelledby="auth-dialog-title">
+    <div class="modal-header">
+      <h2 id="auth-dialog-title">Account Workspace</h2>
+      <button type="button" id="close-auth-btn" class="delete-btn" aria-label="Close dialog">✕</button>
+    </div>
+    <form id="auth-form" class="modal-body" novalidate>
+      <div class="form-group">
+        <label for="auth-name">Display Name (for new account)</label>
+        <input type="text" id="auth-name" placeholder="e.g. Harry Mofoka" />
+      </div>
+      <div class="form-group">
+        <label for="auth-email">Email</label>
+        <input type="email" id="auth-email" placeholder="you@example.com" required />
+      </div>
+      <p id="auth-error" class="form-error" role="alert" hidden></p>
+      <div class="form-actions">
+        <button type="button" id="auth-signin-btn" class="btn btn-ghost">Sign In</button>
+        <button type="submit" class="btn btn-primary">Register &amp; Sign In</button>
+      </div>
+    </form>
+  </dialog>
 
   <script type="module" src="src/app.js"></script>
 </body>

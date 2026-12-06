@@ -91,6 +91,64 @@ export function calculateSummary(transactions) {
   };
 }
 
+/**
+ * Filter transactions by search query, type, category, and optional date range.
+ */
+export function filterTransactions(transactions, filters = {}) {
+  const query = String(filters.query ?? "").trim().toLowerCase();
+  const type = filters.type || "all";
+  const category = filters.category || "all";
+  const fromDate = filters.fromDate || "";
+  const toDate = filters.toDate || "";
+
+  return transactions.filter((tx) => {
+    if (query && !`${tx.description} ${tx.category}`.toLowerCase().includes(query)) return false;
+    if (type !== "all" && tx.type !== type) return false;
+    if (category !== "all" && tx.category !== category) return false;
+    if (fromDate && tx.date < fromDate) return false;
+    if (toDate && tx.date > toDate) return false;
+    return true;
+  });
+}
+
+/**
+ * Group expense totals by category for visual breakdown bars.
+ */
+export function getCategoryBreakdown(transactions) {
+  const totals = new Map();
+  let totalExpenseCents = 0;
+
+  for (const tx of transactions) {
+    if (tx.amount >= 0) continue;
+    const cents = Math.round(Math.abs(tx.amount) * 100);
+    totalExpenseCents += cents;
+    totals.set(tx.category, (totals.get(tx.category) || 0) + cents);
+  }
+
+  return [...totals.entries()]
+    .map(([category, cents]) => ({
+      category,
+      amount: cents / 100,
+      percent: totalExpenseCents > 0 ? Math.round((cents / totalExpenseCents) * 100) : 0,
+    }))
+    .sort((a, b) => b.amount - a.amount);
+}
+
+/**
+ * Serialize transactions into RFC-4180 CSV.
+ */
+export function exportTransactionsCSV(transactions) {
+  const esc = (v) => {
+    const s = String(v ?? "");
+    return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+  };
+  const header = ["Date", "Type", "Category", "Description", "Amount (ZAR)"].join(",");
+  const rows = transactions.map((tx) =>
+    [tx.date, tx.type, tx.category, tx.description, tx.amount.toFixed(2)].map(esc).join(",")
+  );
+  return [header, ...rows].join("\n") + "\n";
+}
+
 function getDefaultStorage() {
   try {
     if (typeof window !== "undefined" && window.localStorage) return window.localStorage;
@@ -168,6 +226,53 @@ export class TransactionStore {
     this.transactions.push(tx);
     this._save();
     return tx;
+  }
+
+  updateTransaction(id, updates) {
+    const tx = this.transactions.find((t) => t.id === id);
+    if (!tx) return null;
+
+    const cleanedDesc =
+      updates.description !== undefined ? String(updates.description).trim() : tx.description;
+    if (!cleanedDesc) throw new Error("Please enter a transaction description.");
+
+    const rawAmount = updates.amount !== undefined ? Number(updates.amount) : tx.amount;
+    if (!Number.isFinite(rawAmount) || rawAmount === 0) {
+      throw new Error("Please enter a valid non-zero amount.");
+    }
+
+    const resolvedType =
+      updates.type === "income" || updates.type === "expense"
+        ? updates.type
+        : rawAmount > 0
+        ? "income"
+        : "expense";
+    const signed = resolvedType === "income" ? Math.abs(rawAmount) : -Math.abs(rawAmount);
+
+    tx.description = cleanedDesc;
+    tx.type = resolvedType;
+    tx.amount = Math.round(signed * 100) / 100;
+    if (updates.category && CATEGORIES.includes(updates.category)) {
+      tx.category = updates.category;
+    }
+    if (typeof updates.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(updates.date)) {
+      tx.date = updates.date;
+    }
+    this._save();
+    return tx;
+  }
+
+  seedDemoData() {
+    const today = new Date().toISOString().slice(0, 10);
+    const samples = [
+      { description: "Monthly Salary", amount: 18500, type: "income", category: "Salary", date: today },
+      { description: "Freelance UI Audit", amount: 3200, type: "income", category: "Freelance", date: today },
+      { description: "Apartment Rent", amount: 7500, type: "expense", category: "Housing", date: today },
+      { description: "Weekly Groceries", amount: 1450.5, type: "expense", category: "Food", date: today },
+      { description: "Fiber Internet & Electricity", amount: 1120, type: "expense", category: "Utilities", date: today },
+    ];
+    samples.forEach((s) => this.addTransaction(s));
+    return this.transactions;
   }
 
   removeTransaction(id) {
