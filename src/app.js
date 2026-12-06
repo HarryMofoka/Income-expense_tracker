@@ -16,6 +16,15 @@ const transactionFormEl = document.getElementById("transaction-form");
 const descriptionEl = document.getElementById("description");
 const amountEl = document.getElementById("amount");
 const formErrorEl = document.getElementById("form-error");
+const srStatusEl = document.getElementById("sr-status");
+
+function announce(msg) {
+  if (!srStatusEl) return;
+  srStatusEl.textContent = "";
+  window.requestAnimationFrame(() => {
+    srStatusEl.textContent = msg;
+  });
+}
 
 function setFormError(message) {
   if (!message) {

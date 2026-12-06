@@ -7,6 +7,8 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
+  <a href="#main-content" class="skip-link">Skip to transactions</a>
+  <div id="sr-status" class="sr-only" aria-live="polite" aria-atomic="true"></div>
   <div class="container">
     <header class="app-header">
       <h1>BudgetCheck</h1>
@@ -29,7 +31,7 @@
       </div>
     </section>
 
-    <main class="main-content">
+    <main id="main-content" class="main-content">
       <section class="transaction-container" aria-label="Transaction History">
         <h2>Transactions</h2>
         <ul id="transaction-list"></ul>
