@@ -1,0 +1,13 @@
+{
+  "name": "income-expense-tracker",
+  "version": "2.0.0",
+  "description": "BudgetCheck — Accessible ZAR income & expense tracker with categories, filters, spending analytics, CSV export, and per-user workspaces.",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "lint": "node --check src/store.js && node --check src/auth.js && node --check src/app.js && node --check tests/tracker.test.mjs",
+    "test": "node --test tests/tracker.test.mjs",
+    "serve": "npx --yes serve ."
+  },
+  "license": "MIT"
+}

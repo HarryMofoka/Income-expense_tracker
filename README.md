@@ -1,34 +1,36 @@
-<h1>Budget Check</h1>
-BudgetCheck is a simple web-based expense tracker that helps you keep track of your income and expenses. It shows your current balance, total income, and total expenses, all updated in real-time as you add transactions.
+# BudgetCheck — Income & Expense Tracker
 
-<h2>Live Demo</h2>
-<p>Check it out here: https://budgetcheck.netlify.app</p>
+An accessible, zero-dependency personal finance tracker formatted in South African Rand (`ZAR` / `R`) with categories, date filtering, spending analytics, CSV export, and per-user offline workspaces.
 
+**Live Preview:** https://budgetcheck.netlify.app
 
+---
 
-_**Features**_
-- Track income and expenses in one place
-- Real-time balance updates
-- Simple and intuitive interface
-- Supports both positive (income) and negative (expense) amounts
-- Loads directly from LocalStorage
+## Features
 
-**How It Works**
-1. Enter a description for your transaction (e.g., "Salary", "Groceries").
-2. Enter the amount:
-3. Positive numbers = income
-   Negative numbers = expense
-4. Click Add Transaction to save it.
-5. Your balance, income, and expenses will update automatically.
-6. All transactions will appear in the transaction list.
+- **XSS-Safe DOM & Integer-Cent Math:** Built strictly with `textContent` and `addEventListener` (zero `innerHTML`) and exact integer-cent calculations to avoid floating-point drift.
+- **Full Transaction Management:** Add, edit, and delete transactions with explicit **Income / Expense** types, 10 categories, decimal amounts (`step="0.01"`), and dates.
+- **Search, Filters & Visual Breakdown:** Filter by keyword, type, category, and date range, with a live **Expense Breakdown by Category** chart.
+- **CSV Export & Sample Data:** Export your filtered or full ledger to RFC-4180 CSV, or load sample transactions in one click.
+- **Per-User Offline Workspaces:** Register, sign in, or switch between Guest and user accounts with isolated `localStorage` persistence.
 
-**Technologies Used**
-- HTML5 – structure of the app
-- CSS3 – styling and layout
-- JavaScript – logic for updating balance and managing transactions
-- Netlify – hosting and deployment
+---
 
-**Future Improvements**
-- Option to add user accounts and login/signup pages
-- Charts and graphs for better visualization
-- Categories for different types of expenses
+## Running Locally & Testing
+
+```bash
+# Serve locally (ES modules require HTTP)
+npm run serve
+
+# Run syntax check and unit tests
+npm run lint
+npm test
+```
+
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for architecture details and [.env.example](.env.example) for optional API sync configuration.
+
+---
+
+## License
+
+Licensed under the [MIT License](LICENSE).
